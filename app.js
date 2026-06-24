@@ -49,8 +49,8 @@ main().then(()=>{
     console.log(err);
 });
 
-console.log("DB URL:");
-console.log(dbUrl);
+// console.log("DB URL:");
+// console.log(dbUrl);
 //5.connect to database
 async function main() {
     await mongoose.connect(dbUrl);
