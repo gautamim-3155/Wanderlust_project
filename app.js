@@ -78,7 +78,7 @@ const store= MongoStore.create({
 });
 
 store.on("error",()=>{
-    consle.log("ERROR in MONGO SESSION STORE", err);
+    console.log("ERROR in MONGO SESSION STORE", err);
 });
 
 //22.1 use express-session
