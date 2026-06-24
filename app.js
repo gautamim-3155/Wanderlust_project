@@ -153,6 +153,10 @@ app.get("/testListing",async (req,res)=>{
 app.use("/listings", listingsRouter);
 //to use review router
 app.use("/listings/:id/reviews", reviewRouter);
+
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
 //to use user router
 app.use("/", userRouter);
 
