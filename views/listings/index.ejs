@@ -1,54 +1,91 @@
 <% layout("/layouts/boilerplate") %>
     <!-- creating upper filter div -->
-     <div id="filters">
-      <div class="filter">
-       <div><i class="fa-solid fa-fire"></i></div>
-       <p>Trending</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-bed"></i></div>
-       <p>Rooms</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-mountain-city"></i></div>
-       <p>Iconic Cities</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-umbrella-beach"></i></div>
-       <p>Beaches</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-mountain"></i></div>
-       <p>Mountains</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-snowflake"></i></div>
-       <p>Artic</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-cow"></i></div>
-       <p>Farm</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-campground"></i></div>
-       <p>Camping</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-igloo"></i></div>
-       <p>Doms</p>
-      </div>
-      <div class="filter">
-       <div><i class="fa-solid fa-ship"></i></div>
-       <p>Boating</p>
-      </div>
+     
+<div id="filters">
 
-      <div class="tax-toggle">
+    <a class="filter" href="/listings">
+        <div><i class="fa-solid fa-fire"></i></div>
+        <p>Trending</p>
+    </a>
+
+    <a class="filter" href="/listings?category=rooms">
+        <div><i class="fa-solid fa-bed"></i></div>
+        <p>Rooms</p>
+    </a>
+
+    <a class="filter" href="/listings?category=iconic-cities">
+        <div><i class="fa-solid fa-mountain-city"></i></div>
+        <p>Iconic Cities</p>
+    </a>
+
+    <a class="filter" href="/listings?category=beaches">
+        <div><i class="fa-solid fa-umbrella-beach"></i></div>
+        <p>Beaches</p>
+    </a>
+
+    <a class="filter" href="/listings?category=mountains">
+        <div><i class="fa-solid fa-mountain"></i></div>
+        <p>Mountains</p>
+    </a>
+
+    <a class="filter" href="/listings?category=arctic">
+        <div><i class="fa-solid fa-snowflake"></i></div>
+        <p>Arctic</p>
+    </a>
+
+    <a class="filter" href="/listings?category=farm">
+        <div><i class="fa-solid fa-cow"></i></div>
+        <p>Farm</p>
+    </a>
+
+    <a class="filter" href="/listings?category=camping">
+        <div><i class="fa-solid fa-campground"></i></div>
+        <p>Camping</p>
+    </a>
+
+    <a class="filter" href="/listings?category=domes">
+        <div><i class="fa-solid fa-igloo"></i></div>
+        <p>Domes</p>
+    </a>
+
+    <a class="filter" href="/listings?category=boating">
+        <div><i class="fa-solid fa-ship"></i></div>
+        <p>Boating</p>
+    </a>
+
+    <div class="tax-toggle">
         <div class="form-check-reverse form-switch">
-  <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-  <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+            <input class="form-check-input"
+                type="checkbox"
+                role="switch"
+                id="switchCheckDefault">
+
+            <label class="form-check-label"
+                for="switchCheckDefault">
+                Display total after taxes
+            </label>
+        </div>
+    </div>
+
 </div>
-      </div>
-     </div>
+
+<% if (search || selectedCategory) { %>
+    <div class="my-3">
+        <span class="text-muted">
+            <% if (search) { %>
+                Results for "<%= search %>"
+            <% } %>
+            <% if (selectedCategory) { %>
+                — <%= selectedCategory %>
+            <% } %>
+        </span>
+
+        <a href="/listings" class="btn btn-sm btn-outline-secondary">
+            Clear filters
+        </a>
+    </div>
+<% } %>
+
 
      <!-- creating a card -->
       <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">

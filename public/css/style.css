@@ -138,4 +138,31 @@ body{
       }
 
     /*for search div in navbar.ejs */
-      
+     
+/* Keep category filters looking like the original design */
+#filters .filter {
+    color: #222222;
+    text-decoration: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#filters .filter:hover {
+    color: #222222;
+    opacity: 0.8;
+    text-decoration: none;
+}
+
+#filters .filter:visited,
+#filters .filter:active {
+    color: #222222;
+    text-decoration: none;
+}
+
+#filters .filter p {
+    color: #222222;
+    text-decoration: none;
+}
+ 

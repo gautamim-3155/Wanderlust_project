@@ -3,10 +3,96 @@ const axios = require("axios");
 const Listing= require("../models/listing");
 
 //listing/index route
-module.exports.index= async(req,res)=>{
-    const allListings= await Listing.find({});
-    res.render("listings/index",{allListings});
+// module.exports.index= async(req,res)=>{
+//     const allListings= await Listing.find({});
+//     res.render("listings/index",{allListings});
+// };
+
+
+module.exports.index = async (req, res) => {
+    const { search, category } = req.query;
+
+    let filter = {};
+
+    // Better destination search
+    
+// Improved destination search
+if (search && search.trim()) {
+    const searchTerm = search.trim();
+
+    // First check exact country matches
+    const exactCountry = await Listing.find({
+        country: new RegExp(
+            "^" + searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
+            "i"
+        )
+    });
+
+    if (exactCountry.length > 0) {
+        filter.country = new RegExp(
+            "^" + searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
+            "i"
+        );
+    } else {
+        // Otherwise search title, location and description
+        const regex = new RegExp(
+            searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+            "i"
+        );
+
+        filter.$or = [
+            { title: regex },
+            { location: regex },
+            { description: regex }
+        ];
+    }
+}
+
+
+    // Category filtering
+    const categories = {
+        rooms: ["room", "loft", "apartment", "flat", "suite"],
+        "iconic-cities": ["city", "downtown", "tokyo", "dubai"],
+        beaches: ["beach", "coast", "ocean", "island", "malibu"],
+        mountains: ["mountain", "cabin", "alps", "aspen", "banff"],
+        arctic: ["arctic", "snow", "ice", "ski", "chalet"],
+        farm: ["farm", "rustic", "cottage", "countryside"],
+        camping: ["camping", "camp", "treehouse", "forest"],
+        domes: ["dome", "igloo", "geodesic"],
+        boating: ["boat", "boating", "lake", "kayak", "overwater"]
+    };
+
+    if (category && categories[category]) {
+        const regex = new RegExp(
+            categories[category].join("|"),
+            "i"
+        );
+
+        const categoryCondition = {
+            $or: [
+                { title: regex },
+                { description: regex },
+                { location: regex },
+                { country: regex }
+            ]
+        };
+
+        filter.$and = [
+            ...(filter.$and || []),
+            categoryCondition
+        ];
+    }
+
+    const allListings = await Listing.find(filter);
+
+    res.render("listings/index.ejs", {
+        allListings,
+        search: search || "",
+        selectedCategory: category || ""
+    });
 };
+
+
 
 //listings/new route
 module.exports.renderNewForm= (req,res)=>{
