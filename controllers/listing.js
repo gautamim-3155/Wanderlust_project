@@ -14,25 +14,27 @@ module.exports.renderNewForm= (req,res)=>{
 };
 
 //listings/show route
-module.exports.showListings= async (req,res)=>{
-    let {id}= req.params;
-    const listing= await Listing.findById(id)
-    .populate({
-        path: "reviews",
-        populate:{
-            path: "author",
-        },
-})
-.populate("owner");
-    if(!listing){
-        req.flash("error", "Listing you are trying to access does not exists!");
-        res.redirect("/listings");
-    }
-    console.log(listing);
+module.exports.showListings = async (req, res) => {
+    let { id } = req.params;
 
-    res.render("listings/show.ejs",{listing, 
-        mapToken: process.env.MAPTILER_KEY
-    });
+    const listing = await Listing.findById(id)
+        .populate({
+            path: "reviews",
+            populate: {
+                path: "author",
+            },
+        })
+        .populate("owner");
+
+    if (!listing) {
+        req.flash("error", "Listing you requested does not exist!");
+        return res.redirect("/listings");
+    }
+
+    res.render("listings/show.ejs", {
+    listing,
+    mapToken: process.env.MAPTILER_KEY
+});
 };
 
 //listings/create route

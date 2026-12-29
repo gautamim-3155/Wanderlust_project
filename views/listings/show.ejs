@@ -7,16 +7,19 @@
 </head> -->
 <% layout("/layouts/boilerplate") %>
 <script>
-  const mapToken = "<%= mapToken %>";
+    const mapToken = <%- JSON.stringify(mapToken || "") %>;
 </script>
+
 <script>
-   const coordinates =
-   <%- JSON.stringify(
-      listing.geometry?.coordinates || [77.209, 28.6139]
-   ) %>;
+    const coordinates = <%- JSON.stringify(
+        listing.geometry?.coordinates || [77.209, 28.6139]
+    ) %>;
 </script>
+
 <script>
-   const listingLocation ="<%= listing.title %> , <%= listing.location %>, <%= listing.country %>";
+    const listingLocation = <%- JSON.stringify(
+        `${listing.title}, ${listing.location}, ${listing.country}`
+    ) %>;
 </script>
 <div class="row mt-3">
     <div class="col-8 offset-3 ">
@@ -27,7 +30,12 @@
         <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
 
   <div class="card-body">
-    <p class="card-text"><i>Owned By- <%= listing.owner.username %></i></p>
+    <p class="card-text">
+    <i>
+        Owned By-
+        <%= listing.owner ? listing.owner.username : "Wanderlust Host" %>
+    </i>
+</p>
       
        <p class="card-text"><%= listing.description %></p>
        <p class="card-text">&#8377;<%= listing.price.toLocaleString("en-IN") %></p>
@@ -35,7 +43,8 @@
       <p class="card-text"><%= listing.country %></p>
   </div>
     </div><br>
-  <% if(currUser && listing.owner._id.equals(currUser._id)) {%>
+  <% if (currUser && listing.owner &&
+    listing.owner._id.equals(currUser._id)) { %>
     <div class="btns">
     <a href="/listings/<%= listing._id%>/edit" class="btn btn-success offset-3"> Edit </a><br>
     <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE"> <button class="btn btn-danger offset-5">  Delete </button>

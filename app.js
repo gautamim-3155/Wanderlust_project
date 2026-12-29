@@ -1,3 +1,5 @@
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 console.log("APP STARTED");
 //require .env
 if(process.env.NODE_ENV!="production"){
@@ -41,20 +43,18 @@ const userRouter= require("./routes/user.js");
 
 //4.mongoose url connection code
 //const MONGO_URL= "mongodb://127.0.0.1:27017/wanderlust";
-const dbUrl= process.env.ATLASDB_URL;
+// MongoDB connection
+const dbUrl = process.env.ATLASDB_URL;
 
-main().then(()=>{
-    console.log("connected to DB");
-}).catch((err)=>{
-    console.log(err);
-});
-
-// console.log("DB URL:");
-// console.log(dbUrl);
-//5.connect to database
-async function main() {
-    await mongoose.connect(dbUrl);
-}
+const clientPromise = mongoose.connect(dbUrl)
+    .then(() => {
+        console.log("Connected to Wanderlust MongoDB Atlas");
+        return mongoose.connection.getClient();
+    })
+    .catch((err) => {
+        console.error("MongoDB connection failed:", err);
+        throw err;
+    });
 
 //7.3. set view engine,and path.join
 app.set("view engine", "ejs");
@@ -69,16 +69,16 @@ app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
 //mongo session
-const store= MongoStore.create({
-    mongoUrl:dbUrl,
-    crypto:{
-        secret:process.env.SECRET,
+const store = MongoStore.create({
+    clientPromise,
+    crypto: {
+        secret: process.env.SECRET,
     },
     touchAfter: 24 * 3600,
 });
 
-store.on("error",()=>{
-    console.log("ERROR in MONGO SESSION STORE", err);
+store.on("error", (err) => {
+    console.error("ERROR in MONGO SESSION STORE:", err);
 });
 
 //22.1 use express-session

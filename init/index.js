@@ -1,25 +1,37 @@
-//1. require packages,models,data
-const mongoose= require("mongoose");
-const initData= require("./data.js");
-const Listing= require("../models/listing.js");
-const { object } = require("joi");
 
-//2. connection to DB
-const MONGO_URL= "mongodb://127.0.0.1:27017/wanderlust";
-main().then(()=>{
-    console.log("connected to DB");
-}).catch((err)=>{
-    console.log(err);
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+require("dotenv").config({
+    path: require("path").join(__dirname, "..", ".env")
 });
-async function main() {
-    await mongoose.connect(MONGO_URL);
+
+const mongoose = require("mongoose");
+const initData = require("./data.js");
+const Listing = require("../models/listing.js");
+
+async function initDB() {
+    try {
+        await mongoose.connect(process.env.ATLASDB_URL);
+        console.log("Connected to Wanderlust MongoDB Atlas");
+
+        const existingCount = await Listing.countDocuments();
+
+        if (existingCount > 0) {
+            console.log(`Database already contains ${existingCount} listings.`);
+            console.log("Stopping to prevent duplicate or accidental data changes.");
+            return;
+        }
+
+        await Listing.insertMany(initData.data);
+
+        console.log(`${initData.data.length} sample listings inserted successfully!`);
+
+    } catch (err) {
+        console.error("Database initialization failed:", err.message);
+    } finally {
+        await mongoose.disconnect();
+    }
 }
 
-//clear old and add new data 
-const initDB= async ()=>{
-    await Listing.deleteMany({}); //clear old data input
-    initData.data= initData.data.map((obj)=>({...obj, owner:"6a116fca2b7a849fc15b5dac"}));
-    await Listing.insertMany(initData.data); //insert new data from data.js
-    console.log("data was initialized");
-}
-initDB();  //call fun
+initDB();
